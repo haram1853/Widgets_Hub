@@ -1,10 +1,10 @@
 package com.widgetshub
 import android.app.Activity
+import android.content.Context
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.Bundle
 import android.graphics.Color
-import android.view.ViewGroup
 import android.widget.*
 enum class HubStyle(val title:String,val bg:Int,val fg:Int) {
  ONE_UI("One UI",0xFF20242B.toInt(),-1), HYPER_OS("HyperOS",0xFF25364A.toInt(),-1),
@@ -12,8 +12,8 @@ enum class HubStyle(val title:String,val bg:Int,val fg:Int) {
  PIXEL_UI("Pixel UI",0xFFE8EAF6.toInt(),0xFF202124.toInt())
 }
 object HubPrefs {
- fun get(c:Activity)=HubStyle.values().firstOrNull{it.name==c.getPreferences(0).getString("style","ONE_UI")}?:HubStyle.ONE_UI
- fun set(c:Activity,s:HubStyle){c.getPreferences(0).edit().putString("style",s.name).apply()}
+ fun get(c:Context)=HubStyle.values().firstOrNull{it.name==c.getSharedPreferences("hub",0).getString("style","ONE_UI")}?:HubStyle.ONE_UI
+ fun set(c:Context,s:HubStyle){c.getSharedPreferences("hub",0).edit().putString("style",s.name).apply()}
 }
 class MainActivity:Activity(){
  lateinit var box:LinearLayout
@@ -26,7 +26,7 @@ class MainActivity:Activity(){
 }
 abstract class HubWidget:android.appwidget.AppWidgetProvider(){
  abstract fun kind():String
- override fun onUpdate(c:android.content.Context,m:AppWidgetManager,ids:IntArray){val s=HubPrefs.get(c as? Activity ?: return); val v=android.widget.RemoteViews(c.packageName,R.layout.hub_widget)
+ override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){val s=HubPrefs.get(c);val v=android.widget.RemoteViews(c.packageName,R.layout.hub_widget)
  v.setInt(R.id.root,"setBackgroundColor",s.bg);v.setTextColor(R.id.title,s.fg);v.setTextColor(R.id.body,s.fg)
  when(kind()){
  "clock"->{v.setTextViewText(R.id.title,java.text.SimpleDateFormat("HH:mm",java.util.Locale.getDefault()).format(java.util.Date()));v.setTextViewText(R.id.body,java.text.SimpleDateFormat("EEEE, d MMMM",java.util.Locale("ru")).format(java.util.Date()))}
